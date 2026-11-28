@@ -18,6 +18,22 @@ def load_ratings():
     return ratings
 
 
+def load_movies():
+    """Return the movies table with `title`, `year` and `genres` (a list).
+
+    The year is taken from the end of the title ("Toy Story (1995)") and
+    removed from it; it is missing (NaN) for the few titles without one.
+    "(no genres listed)" becomes an empty list.
+    """
+    movies = pd.read_csv(EXTRACTED_DIR / "movies.csv")
+    year = movies["title"].str.extract(r"\((\d{4})\)\s*$")[0]
+    movies["year"] = pd.to_numeric(year).astype("Int64")
+    movies["title"] = movies["title"].str.replace(r"\s*\(\d{4}\)\s*$", "", regex=True)
+    movies["genres"] = movies["genres"].replace("(no genres listed)", "").str.split("|")
+    movies["genres"] = movies["genres"].apply(lambda g: [x for x in g if x])
+    return movies
+
+
 def random_split(ratings, test_size=0.2, random_state=RANDOM_STATE):
     """Shuffle the ratings and hold out `test_size` of them as the test set."""
     train, test = train_test_split(

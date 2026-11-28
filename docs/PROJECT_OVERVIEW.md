@@ -68,7 +68,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [ ] **Aram:** enrich with plot summaries via the TMDB API (key in `.env`, never committed)
 - [ ] **Aram:** cold-start experiment on movies with few or no ratings
 - [ ] **Slav:** improve CF (tuning, compare split types)
-- [ ] **Hristo:** Streamlit app skeleton (user picker, top-N list)
+- [x] **Hristo:** Streamlit app skeleton (user picker, top-N list): `app/app.py`, run with `streamlit run app/app.py`; new models go in its `MODELS` dict
 - [ ] **Aram:** draft content-based theory text
 
 **Done when:** the content-based model works and cold-start results are measured.
@@ -168,7 +168,7 @@ Notes (Windows and Git Bash):
 | Path | Contents |
 |---|---|
 | `src/download_data.py` | Downloads and extracts MovieLens into `data/raw/` |
-| `src/data.py` | `load_ratings`, `random_split`, `time_split`, `user_time_split` |
+| `src/data.py` | `load_ratings`, `load_movies` (title, year, genres as a list), `random_split`, `time_split`, `user_time_split` |
 | `src/metrics.py` | `rmse`, `mae`, `precision_at_k`, `recall_at_k`, `ndcg_at_k`, `evaluate_ranking` |
 | `src/evaluation.py` | `evaluate`, `run_experiments`, `save_results` (updates only your own rows in `docs/results.csv`); `python -m src.evaluation` rebuilds the whole table |
 | `src/knn.py` | `UserKNN` (user-based collaborative filtering) |
@@ -178,5 +178,5 @@ Notes (Windows and Git Bash):
 | `src/baselines.py` | `GlobalMean`, `MovieMean`, `Popularity` (shared `fit` / `predict` / `recommend` interface) |
 | `docs/` | Documentation (1.1-1.4), this overview, `results.csv` |
 | `models/` | Saved trained models (git-ignored) |
-| `app/` | Streamlit demo |
+| `app/app.py` | Streamlit demo: pick a user and a model, see their top-rated movies and the recommendations |
 | `data/` | MovieLens files (git-ignored, downloaded by the script) |
