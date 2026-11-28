@@ -47,6 +47,19 @@ def movie_table(movie_ids, movies, extra=None):
     return table.reset_index(drop=True).rename(index=lambda i: i + 1)
 
 
+# fixed widths, so long titles do not push the year and genres off screen
+COLUMNS = {
+    "title": st.column_config.TextColumn("Title", width="large"),
+    "year": st.column_config.NumberColumn("Year", format="%d", width="small"),
+    "genres": st.column_config.TextColumn("Genres", width="medium"),
+    "rating": st.column_config.NumberColumn("Rating", format="%.1f ★", width="small"),
+}
+
+
+def show_movies(table):
+    st.dataframe(table, column_config=COLUMNS, width="stretch")
+
+
 st.set_page_config(page_title="Hybrid Movie Recommender", layout="wide")
 st.title("Hybrid Movie Recommender")
 st.caption("MovieLens ml-latest-small · 610 users · 9,742 movies")
@@ -71,10 +84,7 @@ with left:
         f"{len(history)} ratings, average {history['rating'].mean():.2f} stars"
     )
     top_history = history.head(k).set_index("movieId")
-    st.dataframe(
-        movie_table(top_history.index, movies, top_history[["rating"]]),
-        width="stretch",
-    )
+    show_movies(movie_table(top_history.index, movies, top_history[["rating"]]))
 
 with right:
     st.subheader("Recommended")
@@ -83,6 +93,6 @@ with right:
         model = trained_model(model_label)
     recommended = model.recommend(user_id, k)
     if recommended:
-        st.dataframe(movie_table(recommended, movies), width="stretch")
+        show_movies(movie_table(recommended, movies))
     else:
         st.info("This model has no recommendations for this user.")
