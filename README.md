@@ -53,7 +53,7 @@ python src/download_data.py
 
 ```bash
 jupyter lab                 # open the notebooks in notebooks/
-streamlit run app/app.py    # demo app (coming soon)
+streamlit run app/app.py    # demo app: pick a user, see recommendations
 ```
 
 ## Results
