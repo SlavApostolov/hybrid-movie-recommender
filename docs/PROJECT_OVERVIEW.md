@@ -1,7 +1,7 @@
 # Hybrid Movie Recommender: Project Overview
 
 *Course: Applying Artificial Intelligence (AAI), topic 4: "Recommender systems - hybrid approach".*
-*Status as of 27 Nov 2026. Update the checkboxes as work is merged into `dev`.*
+*Status as of 30 Nov 2026. Update the checkboxes as work is merged into `dev`.*
 
 ## 1. What we are building
 
@@ -24,6 +24,8 @@ A movie recommender that combines two approaches and measures whether the combin
 | **Slav** (repo owner) | Foundation and Collaborative Filtering | Repo and data setup, EDA, train/test split, baselines (with Hristo), user/item KNN, SVD, CF theory, section 1.3 |
 | **Aram** | Content-Based Model | Genre/tag/plot features, TF-IDF, similarity, TMDB enrichment, cold-start tests, content theory |
 | **Hristo** | Evaluation, Hybrid and App | Metrics code, evaluation pipeline, hybrid blending, Streamlit demo, README, sections 1.1 and 1.4, final assembly |
+
+As of 30 Nov, Aram has no commits yet, so the content-based tasks of Weeks 1-3 were done by Slav. Aram's remaining tasks need to be agreed.
 
 Everyone: make real commits, review at least one teammate's Pull Request, and be able to explain **all** models at the defense.
 
@@ -55,8 +57,8 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 
 - [x] **Slav:** user-based KNN by hand in `src/knn.py`, tuned in `notebooks/04_knn.ipynb` (PR #10, #11)
 - [ ] **Slav:** item-based KNN; compare with `surprise`
-- [ ] **Slav:** matrix factorization (SVD) with hyperparameter tuning
-- [ ] **Aram:** TF-IDF matrix of genres and tags, similarity function
+- [x] **Slav:** matrix factorization (SVD) in `src/svd.py`, tuned in `notebooks/05_svd.ipynb` (PR #14)
+- [ ] **Aram:** TF-IDF matrix of genres and tags, similarity function (partly done by Slav in `src/content.py`: genres, decade and plot; tags are not used)
 - [x] **Hristo:** evaluation pipeline that runs any model on the same split and saves results to `docs/results.csv` (`src/evaluation.py`; rebuild the table with `python -m src.evaluation`)
 - [ ] **Slav:** draft CF theory text
 
@@ -64,10 +66,10 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 
 ### Week 3: Content-based
 
-- [ ] **Aram:** content-based recommender (item profile, user profile, cosine similarity)
-- [ ] **Aram:** enrich with plot summaries via the TMDB API (key in `.env`, never committed)
-- [ ] **Aram:** cold-start experiment on movies with few or no ratings
-- [ ] **Slav:** improve CF (tuning, compare split types)
+- [x] **Aram:** content-based recommender (item profile, user profile, cosine similarity) (done by Slav: `src/content.py`, PR #15)
+- [x] **Aram:** enrich with plot summaries via the TMDB API (key in `.env`, never committed) (done by Slav: `src/fetch_plots.py`, PR #15)
+- [x] **Aram:** cold-start experiment on movies with few or no ratings (done by Slav: `notebooks/06_content.ipynb`)
+- [x] **Slav:** improve CF (tuning on a validation split, results on both split types: notebooks 04 and 05)
 - [x] **Hristo:** Streamlit app skeleton (user picker, top-N list): `app/app.py`, run with `streamlit run app/app.py`; new models go in its `MODELS` dict
 - [ ] **Aram:** draft content-based theory text
 
@@ -77,6 +79,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 
 - [ ] **Hristo:** hybrid v1 (weighted blend of CF and content scores); optional v2 (switch to content for movies with few ratings)
 - [ ] **Slav + Aram:** tune blend weights; ablation (CF only vs content only vs hybrid)
+- [ ] **Slav:** add SVD and content-based to `default_models()` and the app; add a user bias + movie bias baseline
 - [ ] **All:** final experiments, tables and plots
 - [ ] **Hristo:** documentation 1.4 Experiments
 - [ ] **Slav + Aram:** finalize theory section 1.2
@@ -101,11 +104,16 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 
 ## 4. Schedule note
 
-Week 1 took about two weeks, so the project is roughly one week behind the original 5-week plan. Aram's and Hristo's Week 1 and Week 2 tasks do not depend on Slav's work, so they can start **in parallel now**. As of 27 Nov, Hristo's metrics, baselines and README skeleton are merged; Aram has no commits yet. Suggested catch-up:
+The data work, the baselines, both collaborative filtering models and the content-based model are merged. The project is behind the original 5-week plan, and the exact deadline should be confirmed.
 
-- Hristo starts the metrics code and Aram starts the movies/tags exploration immediately.
-- Run the content-based work (Aram) alongside CF (Slav) in Weeks 2-3.
-- Protect the experiments and the documentation first, and trim the polish of the final week if needed.
+Priorities for the remaining time:
+
+1. **Hybrid model** (Hristo). All models share the same interface, so it can start now.
+2. **Documentation 1.1-1.4**, a graded deliverable. None of it is in `docs/` yet. The findings in the notebooks give most of the material for 1.2-1.4.
+3. Final experiments, the app and the README results.
+4. Merge `dev` into `main` once the hybrid works.
+
+Item-based KNN, the `surprise` comparison and the stretch goals are optional: do them only if time is left.
 
 ## 5. Findings so far
 
@@ -118,6 +126,28 @@ Week 1 took about two weeks, so the project is roughly one week behind the origi
 | Top movies | The 100 most-rated movies hold 16% of all ratings | Popularity is a strong baseline |
 | Ratings per user | min 20, median 70.5, mean 165.3, max 2,698 | Every user has enough history, so user cold-start does not appear in this dataset |
 | Time range | 29 Mar 1996 to 24 Sep 2018 | Time-based splits are meaningful |
+
+### Model results (test set, `user_time` split)
+
+| Model | RMSE (lower is better) | NDCG@10 (higher is better) |
+|---|---|---|
+| Global mean | 1.069 | - |
+| Movie mean (damping=10) | 1.005 | 0.055 |
+| Popularity | - | 0.074 |
+| User KNN (k=200, damping=1) | 0.909 | 0.085 |
+| User KNN (k=50, damping=10) | 0.953 | **0.100** |
+| SVD (100 factors, reg=10) | **0.885** | 0.081 |
+| SVD (50 factors, reg=10) | 0.886 | 0.080 |
+| Content-based (genres, year) | 0.927 | 0.010 |
+| Content-based (genres, year, plot 0.5) | 0.924 | 0.006 |
+
+The full table, including the random split, is in `docs/results.csv`.
+
+- **SVD predicts ratings best, KNN builds the best top-10 list.** On the random split, SVD's top-10 list is below popularity.
+- **Biases explain most of SVD's rating accuracy:** a model with zero factors reaches validation RMSE 0.880, against 0.874 for the best SVD.
+- **Content helps on movies never rated in training:** RMSE 0.953 (genres and plot) against 0.985 for SVD.
+- **Plot text changes little** for rating prediction and does not help the top-10 list.
+- **A hybrid looks promising** (validation only): blending content into SVD lowers RMSE from 0.874 to 0.869.
 
 ### Train/test split results (80/20)
 
@@ -157,11 +187,13 @@ python -m pip install -r requirements.txt
 python src/download_data.py
 ```
 
+Optional, only for the plot version of the content-based model: copy `.env.example` to `.env`, add your own TMDB key, then run `python -m src.fetch_plots`.
+
 Notes (Windows and Git Bash):
 - Activate the venv with `source .venv/Scripts/activate` (PowerShell: `.venv\Scripts\activate`).
 - Use `python -m pip ...` rather than a bare `pip`.
 - If `python` still runs the wrong interpreter after activating, check `type -a python` for an alias that overrides it.
-- Python 3.13 is recommended. `scikit-surprise` (Week 2) is much more likely to install on it than on 3.14.
+- Python 3.13 is recommended. `scikit-surprise` (optional) is much more likely to install on it than on 3.14.
 
 ## 8. Repository map
 
@@ -172,9 +204,16 @@ Notes (Windows and Git Bash):
 | `src/metrics.py` | `rmse`, `mae`, `precision_at_k`, `recall_at_k`, `ndcg_at_k`, `evaluate_ranking` |
 | `src/evaluation.py` | `evaluate`, `run_experiments`, `save_results` (updates only your own rows in `docs/results.csv`); `python -m src.evaluation` rebuilds the whole table |
 | `src/knn.py` | `UserKNN` (user-based collaborative filtering) |
+| `src/svd.py` | `SVD` (matrix factorization trained with alternating least squares) |
+| `src/content.py` | `ContentBased` (genres and decade, optionally TMDB plots) |
+| `src/fetch_plots.py` | Fetches TMDB plot overviews into `data/processed/`: `python -m src.fetch_plots` |
 | `tests/` | Unit tests: `python -m unittest discover tests` |
 | `notebooks/01_explore_ratings.ipynb` | EDA of the ratings |
 | `notebooks/02_baselines.ipynb` | Baseline results table |
+| `notebooks/03_explore_movies.ipynb` | Movies, genres, tags and links |
+| `notebooks/04_knn.ipynb` | KNN tuning and results |
+| `notebooks/05_svd.ipynb` | SVD tuning and results |
+| `notebooks/06_content.ipynb` | Content-based tuning, cold start and a first blend check |
 | `src/baselines.py` | `GlobalMean`, `MovieMean`, `Popularity` (shared `fit` / `predict` / `recommend` interface) |
 | `docs/` | Documentation (1.1-1.4), this overview, `results.csv` |
 | `models/` | Saved trained models (git-ignored) |
