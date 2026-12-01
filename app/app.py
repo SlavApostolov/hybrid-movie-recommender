@@ -4,8 +4,8 @@ Run from the repo root:  streamlit run app/app.py
 
 The models are trained on *all* ratings (not a train split), because the demo
 recommends movies the user has not seen yet; the scores in docs/results.csv
-come from src/evaluation.py, not from here. New models (SVD, content-based,
-hybrid) only need to be added to `MODELS` below.
+come from src/evaluation.py, not from here. New models only need to be
+added to `MODELS` below.
 """
 import sys
 from pathlib import Path
@@ -17,10 +17,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # so that `src`
 
 from src.baselines import MovieMean, Popularity  # noqa: E402
 from src.data import load_movies, load_ratings  # noqa: E402
+from src.hybrid import Hybrid  # noqa: E402
 from src.knn import UserKNN  # noqa: E402
 
 # label shown in the app -> function that builds an untrained model
 MODELS = {
+    "Hybrid v1: SVD + content, fixed weight": lambda: Hybrid(weight=0.2),
+    "Hybrid v2: SVD + content, more content for rarely rated movies":
+        lambda: Hybrid(weight=0.1, cold_start=1.0),
     "User KNN (collaborative filtering)": lambda: UserKNN(n_neighbors=50, damping=10.0),
     "Popularity (baseline)": Popularity,
     "Movie mean, damped (baseline)": lambda: MovieMean(damping=10),

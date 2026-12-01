@@ -77,7 +77,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 
 ### Week 4: Hybrid and experiments
 
-- [ ] **Hristo:** hybrid v1 (weighted blend of CF and content scores); optional v2 (switch to content for movies with few ratings)
+- [x] **Hristo:** hybrid v1 (weighted blend of CF and content scores); optional v2 (switch to content for movies with few ratings): `src/hybrid.py`, tuned and analysed in `notebooks/07_hybrid.ipynb`, both in `default_models()` and the app
 - [ ] **Slav + Aram:** tune blend weights; ablation (CF only vs content only vs hybrid)
 - [ ] **Slav:** add SVD and content-based to `default_models()` and the app; add a user bias + movie bias baseline
 - [ ] **All:** final experiments, tables and plots
@@ -108,7 +108,7 @@ The data work, the baselines, both collaborative filtering models and the conten
 
 Priorities for the remaining time:
 
-1. **Hybrid model** (Hristo). All models share the same interface, so it can start now.
+1. ~~**Hybrid model** (Hristo).~~ Done: `src/hybrid.py` and `notebooks/07_hybrid.ipynb` (waiting for review).
 2. **Documentation 1.1-1.4**, a graded deliverable. None of it is in `docs/` yet. The findings in the notebooks give most of the material for 1.2-1.4.
 3. Final experiments, the app and the README results.
 4. Merge `dev` into `main` once the hybrid works.
@@ -140,6 +140,8 @@ Item-based KNN, the `surprise` comparison and the stretch goals are optional: do
 | SVD (50 factors, reg=10) | 0.886 | 0.080 |
 | Content-based (genres, year) | 0.927 | 0.010 |
 | Content-based (genres, year, plot 0.5) | 0.924 | 0.006 |
+| Hybrid v1: SVD + content (w=0.2) | 0.881 | 0.080 |
+| Hybrid v2: SVD + content, adaptive (w=0.1, cold_start=1) | **0.880** | 0.048 |
 
 The full table, including the random split, is in `docs/results.csv`.
 
@@ -147,7 +149,8 @@ The full table, including the random split, is in `docs/results.csv`.
 - **Biases explain most of SVD's rating accuracy:** a model with zero factors reaches validation RMSE 0.880, against 0.874 for the best SVD.
 - **Content helps on movies never rated in training:** RMSE 0.953 (genres and plot) against 0.985 for SVD.
 - **Plot text changes little** for rating prediction and does not help the top-10 list.
-- **A hybrid looks promising** (validation only): blending content into SVD lowers RMSE from 0.874 to 0.869.
+- **The hybrid predicts ratings best** (notebook 07): test RMSE 0.880 (v2) against 0.885 for SVD and 0.927 for content, on both splits. The gain comes from rarely rated movies: with 1-3 training ratings v2 reaches 0.894, against 0.909 (SVD) and 0.914 (content).
+- **The hybrid does not improve the top-10 list:** v1 is level with SVD, v2 halves NDCG@10 because about half of its recommendations are movies without training ratings. User KNN still builds the best list.
 
 ### Train/test split results (80/20)
 
@@ -206,6 +209,7 @@ Notes (Windows and Git Bash):
 | `src/knn.py` | `UserKNN` (user-based collaborative filtering) |
 | `src/svd.py` | `SVD` (matrix factorization trained with alternating least squares) |
 | `src/content.py` | `ContentBased` (genres and decade, optionally TMDB plots) |
+| `src/hybrid.py` | `Hybrid` (CF + content blend; v1 fixed weight, v2 adaptive with `cold_start`), `blend`, `content_weight` |
 | `src/fetch_plots.py` | Fetches TMDB plot overviews into `data/processed/`: `python -m src.fetch_plots` |
 | `tests/` | Unit tests: `python -m unittest discover tests` |
 | `notebooks/01_explore_ratings.ipynb` | EDA of the ratings |
@@ -214,6 +218,7 @@ Notes (Windows and Git Bash):
 | `notebooks/04_knn.ipynb` | KNN tuning and results |
 | `notebooks/05_svd.ipynb` | SVD tuning and results |
 | `notebooks/06_content.ipynb` | Content-based tuning, cold start and a first blend check |
+| `notebooks/07_hybrid.ipynb` | Hybrid: weight grid on validation, test results, error by movie popularity |
 | `src/baselines.py` | `GlobalMean`, `MovieMean`, `Popularity` (shared `fit` / `predict` / `recommend` interface) |
 | `docs/` | Documentation (1.1-1.4), this overview, `results.csv` |
 | `models/` | Saved trained models (git-ignored) |
