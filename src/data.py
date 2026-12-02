@@ -34,6 +34,13 @@ def load_movies():
     return movies
 
 
+def load_tags():
+    """Return the user tags (`userId`, `movieId`, `tag`, `timestamp`) with the tag text in lower case."""
+    tags = pd.read_csv(EXTRACTED_DIR / "tags.csv")
+    tags["tag"] = tags["tag"].str.lower().str.strip()
+    return tags
+
+
 def random_split(ratings, test_size=0.2, random_state=RANDOM_STATE):
     """Shuffle the ratings and hold out `test_size` of them as the test set."""
     train, test = train_test_split(

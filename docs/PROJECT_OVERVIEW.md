@@ -58,9 +58,9 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **Slav:** user-based KNN by hand in `src/knn.py`, tuned in `notebooks/04_knn.ipynb` (PR #10, #11)
 - [ ] **Slav:** item-based KNN; compare with `surprise`
 - [x] **Slav:** matrix factorization (SVD) in `src/svd.py`, tuned in `notebooks/05_svd.ipynb` (PR #14)
-- [ ] **Aram:** TF-IDF matrix of genres and tags, similarity function (partly done by Slav in `src/content.py`: genres, decade and plot; tags are not used)
+- [x] **Aram:** TF-IDF matrix of genres and tags, similarity function (done by Slav in `src/content.py`; tags are implemented and tested in `notebooks/06b_content_tags.ipynb`, but add no usable information, so the default is `tag_weight=0`)
 - [x] **Hristo:** evaluation pipeline that runs any model on the same split and saves results to `docs/results.csv` (`src/evaluation.py`; rebuild the table with `python -m src.evaluation`)
-- [ ] **Slav:** draft CF theory text
+- [x] **Slav:** draft CF theory text: `docs/1.2-theory-collaborative-filtering.md` (PR #18)
 
 **Done when:** KNN and SVD beat the baselines in the results table.
 
@@ -71,7 +71,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **Aram:** cold-start experiment on movies with few or no ratings (done by Slav: `notebooks/06_content.ipynb`)
 - [x] **Slav:** improve CF (tuning on a validation split, results on both split types: notebooks 04 and 05)
 - [x] **Hristo:** Streamlit app skeleton (user picker, top-N list): `app/app.py`, run with `streamlit run app/app.py`; new models go in its `MODELS` dict
-- [ ] **Aram:** draft content-based theory text
+- [x] **Aram:** draft content-based theory text (done by Slav: `docs/1.2-theory-content-based.md`)
 
 **Done when:** the content-based model works and cold-start results are measured.
 
@@ -82,7 +82,8 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [ ] **Slav:** add SVD and content-based to `default_models()` and the app; add a user bias + movie bias baseline
 - [ ] **All:** final experiments, tables and plots
 - [ ] **Hristo:** documentation 1.4 Experiments
-- [ ] **Slav + Aram:** finalize theory section 1.2
+- [x] **Slav:** documentation 1.3 Example: data and processing: `docs/1.3-example-data-and-processing.md` (PR #19)
+- [ ] **Slav + Aram:** finalize theory section 1.2 (both parts are drafted; read, correct and check the references)
 
 **Done when:** the final comparison table exists and the hybrid is analysed honestly, even if it does not win everywhere.
 
@@ -109,7 +110,7 @@ The data work, the baselines, both collaborative filtering models and the conten
 Priorities for the remaining time:
 
 1. **Hybrid model** (Hristo). All models share the same interface, so it can start now.
-2. **Documentation 1.1-1.4**, a graded deliverable. None of it is in `docs/` yet. The findings in the notebooks give most of the material for 1.2-1.4.
+2. **Documentation 1.1-1.4**, a graded deliverable. Sections 1.2 (both parts) and 1.3 are drafted in `docs/`; sections 1.1 and 1.4 are still missing. The notebooks give most of the material.
 3. Final experiments, the app and the README results.
 4. Merge `dev` into `main` once the hybrid works.
 
@@ -147,6 +148,7 @@ The full table, including the random split, is in `docs/results.csv`.
 - **Biases explain most of SVD's rating accuracy:** a model with zero factors reaches validation RMSE 0.880, against 0.874 for the best SVD.
 - **Content helps on movies never rated in training:** RMSE 0.953 (genres and plot) against 0.985 for SVD.
 - **Plot text changes little** for rating prediction and does not help the top-10 list.
+- **Tags add no usable information:** a tag weight lowers the error slightly, but the same gain appears when the tag text is shuffled between movies (`notebooks/06b_content_tags.ipynb`).
 - **A hybrid looks promising** (validation only): blending content into SVD lowers RMSE from 0.874 to 0.869.
 
 ### Train/test split results (80/20)
@@ -205,7 +207,7 @@ Notes (Windows and Git Bash):
 | `src/evaluation.py` | `evaluate`, `run_experiments`, `save_results` (updates only your own rows in `docs/results.csv`); `python -m src.evaluation` rebuilds the whole table |
 | `src/knn.py` | `UserKNN` (user-based collaborative filtering) |
 | `src/svd.py` | `SVD` (matrix factorization trained with alternating least squares) |
-| `src/content.py` | `ContentBased` (genres and decade, optionally TMDB plots) |
+| `src/content.py` | `ContentBased` (genres and decade, optionally TMDB plots and user tags) |
 | `src/fetch_plots.py` | Fetches TMDB plot overviews into `data/processed/`: `python -m src.fetch_plots` |
 | `tests/` | Unit tests: `python -m unittest discover tests` |
 | `notebooks/01_explore_ratings.ipynb` | EDA of the ratings |
@@ -214,7 +216,11 @@ Notes (Windows and Git Bash):
 | `notebooks/04_knn.ipynb` | KNN tuning and results |
 | `notebooks/05_svd.ipynb` | SVD tuning and results |
 | `notebooks/06_content.ipynb` | Content-based tuning, cold start and a first blend check |
+| `notebooks/06b_content_tags.ipynb` | Do user tags help? With a shuffled-tags control |
 | `src/baselines.py` | `GlobalMean`, `MovieMean`, `Popularity` (shared `fit` / `predict` / `recommend` interface) |
+| `docs/1.2-theory-collaborative-filtering.md` | Theory part A: baselines, KNN, SVD |
+| `docs/1.2-theory-content-based.md` | Theory part B: content-based filtering |
+| `docs/1.3-example-data-and-processing.md` | The task, the data, the processing and the splits |
 | `docs/` | Documentation (1.1-1.4), this overview, `results.csv` |
 | `models/` | Saved trained models (git-ignored) |
 | `app/app.py` | Streamlit demo: pick a user and a model, see their top-rated movies and the recommendations |
