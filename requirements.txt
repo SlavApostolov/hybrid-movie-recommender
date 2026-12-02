@@ -96,6 +96,7 @@ Send2Trash==2.1.0
 six==1.17.0
 soupsieve==4.0.1
 stack-data==0.6.3
+streamlit==1.67.0
 terminado==0.18.1
 threadpoolctl==3.8.0
 tinycss2==1.5.1
