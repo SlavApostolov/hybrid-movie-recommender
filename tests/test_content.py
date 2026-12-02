@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from src.content import ContentBased, movie_features
+from src.content import ContentBased, movie_features, movie_tag_text
 
 MOVIES = pd.DataFrame(
     {
@@ -57,6 +57,41 @@ class TestPlotFeatures(unittest.TestCase):
         fitted = ContentBased(movies=MOVIES, plots=self.plots, plot_weight=0.5).fit(TRAIN)
         self.assertEqual(len(fitted.recommend(1, k=5)), 3)
         self.assertIn("plot 0.5", fitted.name)
+
+
+class TestTagFeatures(unittest.TestCase):
+    # user 1's training ratings end at time 100, user 2's at time 200
+    train = pd.DataFrame(
+        {"userId": [1, 1, 2], "movieId": [1, 2, 1], "rating": [5.0, 1.0, 4.0],
+         "timestamp": [50, 100, 200]}
+    )
+    tags = pd.DataFrame(
+        {
+            "userId": [1, 2, 1, 3, 1],
+            "movieId": [1, 1, 2, 1, 3],
+            "tag": ["funny", "dark", "late", "unknown user", "in netflix queue"],
+            "timestamp": [90, 150, 150, 10, 50],
+        }
+    )
+
+    def test_only_tags_known_at_training_time_are_used(self):
+        # "late" is after its author's training period, user 3 is unknown, the last is noise
+        self.assertEqual(movie_tag_text(self.tags, self.train).to_dict(), {1: "funny dark"})
+
+    def test_tags_connect_movies_with_different_genres(self):
+        tag_text = pd.Series({1: "heist", 2: "heist"})  # movie 1 is Action, movie 2 is Romance
+        features = movie_features(MOVIES, use_year=False, tag_text=tag_text, tag_weight=0.5)
+        self.assertAlmostEqual(float(features[0] @ features[1]), 0.5, places=5)
+        self.assertAlmostEqual(float(features[0] @ features[2]), 0.5 ** 0.5, places=5)  # no tag
+
+    def test_weights_must_add_up_to_at_most_one(self):
+        with self.assertRaises(ValueError):
+            movie_features(MOVIES, plot_weight=0.6, tag_weight=0.5)
+
+    def test_model_with_tags(self):
+        fitted = ContentBased(movies=MOVIES, tag_weight=0.3, tags=self.tags).fit(self.train)
+        self.assertIn("tags 0.3", fitted.name)
+        self.assertTrue(0.5 <= fitted.predict(self.train)[0] <= 5.0)
 
 
 class TestContentBased(unittest.TestCase):
