@@ -104,6 +104,7 @@ def save_results(results, path=RESULTS_PATH):
 def default_models():
     """All finished models with their chosen settings (tuned in the notebooks)."""
     from src.baselines import GlobalMean, MovieMean, Popularity
+    from src.hybrid import Hybrid
     from src.knn import UserKNN
 
     return [
@@ -113,6 +114,8 @@ def default_models():
         Popularity(),
         UserKNN(n_neighbors=200, damping=1.0),  # best validation RMSE (notebook 04)
         UserKNN(n_neighbors=50, damping=10.0),  # best validation NDCG@10 (notebook 04)
+        Hybrid(weight=0.2),  # v1, SVD + content, best validation RMSE (notebook 07)
+        Hybrid(weight=0.1, cold_start=1.0),  # v2, adaptive (notebook 07)
     ]
 
 
