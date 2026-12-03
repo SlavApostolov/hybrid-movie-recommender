@@ -3,7 +3,7 @@ import unittest
 
 import pandas as pd
 
-from src.baselines import GlobalMean, MovieMean, Popularity
+from src.baselines import BiasBaseline, GlobalMean, MovieMean, Popularity
 
 TRAIN = pd.DataFrame(
     {
@@ -48,6 +48,27 @@ class TestPopularity(unittest.TestCase):
 
     def test_unknown_user_gets_most_popular(self):
         self.assertEqual(Popularity().fit(TRAIN).recommend(999, k=1), [10])
+
+
+class TestBiasBaseline(unittest.TestCase):
+    def test_no_regularization_fits_biases_exactly(self):
+        # user 1 rates +1 above user 2 on both movies, movie 1 is rated +2 above movie 2
+        train = pd.DataFrame({"userId": [1, 1, 2, 2], "movieId": [1, 2, 1, 2],
+                              "rating": [5.0, 3.0, 4.0, 2.0]})
+        model = BiasBaseline(reg=1e-9).fit(train)
+        self.assertAlmostEqual(model.predict(train.head(1))[0], 5.0, places=4)
+        self.assertAlmostEqual(model.user_bias[0] - model.user_bias[1], 1.0, places=4)
+        self.assertAlmostEqual(model.movie_bias[0] - model.movie_bias[1], 2.0, places=4)
+
+    def test_strong_regularization_gives_global_mean(self):
+        model = BiasBaseline(reg=1e9).fit(TRAIN)
+        self.assertAlmostEqual(model.predict(TRAIN.head(1))[0], 4.0, places=4)
+
+    def test_has_no_factors_and_a_name(self):
+        model = BiasBaseline().fit(TRAIN)
+        self.assertEqual(model.user_factors.shape[1], 0)
+        self.assertEqual(model.name, "User + movie bias (reg=3.0)")
+        self.assertNotIn(10, model.recommend(1, k=3))  # skips rated movies
 
 
 if __name__ == "__main__":

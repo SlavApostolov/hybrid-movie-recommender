@@ -102,21 +102,38 @@ def save_results(results, path=RESULTS_PATH):
 
 
 def default_models():
-    """All finished models with their chosen settings (tuned in the notebooks)."""
-    from src.baselines import GlobalMean, MovieMean, Popularity
+    """All finished models with their chosen settings (tuned in the notebooks).
+
+    The plot version of the content model needs the TMDB plots cached by
+    `python -m src.fetch_plots`; without that cache it is left out.
+    """
+    from src.baselines import BiasBaseline, GlobalMean, MovieMean, Popularity
+    from src.content import ContentBased
+    from src.fetch_plots import PLOTS_PATH
     from src.hybrid import Hybrid
     from src.knn import UserKNN
+    from src.svd import SVD
 
-    return [
+    models = [
         GlobalMean(),
         MovieMean(),
         MovieMean(damping=10),
         Popularity(),
+        BiasBaseline(reg=3.0),  # SVD without factors, best validation RMSE
         UserKNN(n_neighbors=200, damping=1.0),  # best validation RMSE (notebook 04)
         UserKNN(n_neighbors=50, damping=10.0),  # best validation NDCG@10 (notebook 04)
+        SVD(n_factors=100, reg=10.0),  # best validation RMSE (notebook 05)
+        SVD(n_factors=50, reg=10.0),  # best validation NDCG@10, the model's default (notebook 05)
+        ContentBased(n_neighbors=30, damping=0.5),  # genres and decade (notebook 06)
+    ]
+    if PLOTS_PATH.exists():
+        # genres, decade and plot, best validation RMSE (notebook 06)
+        models.append(ContentBased(n_neighbors=30, damping=0.1, plot_weight=0.5))
+    models += [
         Hybrid(weight=0.2),  # v1, SVD + content, best validation RMSE (notebook 07)
         Hybrid(weight=0.1, cold_start=1.0),  # v2, adaptive (notebook 07)
     ]
+    return models
 
 
 if __name__ == "__main__":

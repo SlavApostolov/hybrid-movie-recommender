@@ -13,8 +13,13 @@ All models share one interface, so the evaluation code can treat them alike:
   movie with a single 5.0 rating does not top the list.
 - `Popularity`: recommends the most-rated movies. It does not predict ratings,
   so it only gets ranking metrics.
+- `BiasBaseline`: global mean + user bias + movie bias, learned together with
+  regularization. It is SVD without any latent factors, so it shows how much of
+  SVD's accuracy comes from the factors and how much from the biases alone.
 """
 import numpy as np
+
+from src.svd import SVD
 
 
 class Baseline:
@@ -86,3 +91,14 @@ class Popularity(Baseline):
 
     def predict(self, df):
         return np.full(len(df), np.nan)  # popularity ranks, it does not predict ratings
+
+
+class BiasBaseline(SVD):
+    """Predicts global mean + user bias + movie bias (an SVD with zero factors).
+
+    `reg=3` had the lowest validation RMSE (0.8796) among 0.5, 1, 2, 3 and 5.
+    """
+
+    def __init__(self, reg=3.0):
+        super().__init__(n_factors=0, reg=reg)
+        self.name = f"User + movie bias (reg={reg})"

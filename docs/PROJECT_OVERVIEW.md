@@ -79,7 +79,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 
 - [x] **Hristo:** hybrid v1 (weighted blend of CF and content scores); optional v2 (switch to content for movies with few ratings): `src/hybrid.py`, tuned and analysed in `notebooks/07_hybrid.ipynb`, both in `default_models()` and the app
 - [ ] **Slav + Aram:** tune blend weights; ablation (CF only vs content only vs hybrid)
-- [ ] **Slav:** add SVD and content-based to `default_models()` and the app; add a user bias + movie bias baseline
+- [x] **Slav:** add SVD and content-based to `default_models()` and the app; add a user bias + movie bias baseline (`BiasBaseline` in `src/baselines.py`)
 - [ ] **All:** final experiments, tables and plots
 - [ ] **Hristo:** documentation 1.4 Experiments
 - [x] **Slav:** documentation 1.3 Example: data and processing: `docs/1.3-example-data-and-processing.md` (PR #19)
@@ -134,6 +134,7 @@ Item-based KNN, the `surprise` comparison and the stretch goals are optional: do
 |---|---|---|
 | Global mean | 1.069 | - |
 | Movie mean (damping=10) | 1.005 | 0.055 |
+| User + movie bias (reg=3) | 0.893 | 0.013 |
 | Popularity | - | 0.074 |
 | User KNN (k=200, damping=1) | 0.909 | 0.085 |
 | User KNN (k=50, damping=10) | 0.953 | **0.100** |
@@ -147,7 +148,7 @@ Item-based KNN, the `surprise` comparison and the stretch goals are optional: do
 The full table, including the random split, is in `docs/results.csv`.
 
 - **SVD predicts ratings best, KNN builds the best top-10 list.** On the random split, SVD's top-10 list is below popularity.
-- **Biases explain most of SVD's rating accuracy:** a model with zero factors reaches validation RMSE 0.880, against 0.874 for the best SVD.
+- **Biases explain most of SVD's rating accuracy:** the user + movie bias baseline (SVD without factors) reaches test RMSE 0.893, against 0.885 for SVD and 0.909 for KNN, but its top-10 list is weak (NDCG@10 0.013).
 - **Content helps on movies never rated in training:** RMSE 0.953 (genres and plot) against 0.985 for SVD.
 - **Plot text changes little** for rating prediction and does not help the top-10 list.
 - **Tags add no usable information:** a tag weight lowers the error slightly, but the same gain appears when the tag text is shuffled between movies (`notebooks/06b_content_tags.ipynb`).
@@ -222,7 +223,7 @@ Notes (Windows and Git Bash):
 | `notebooks/06_content.ipynb` | Content-based tuning, cold start and a first blend check |
 | `notebooks/06b_content_tags.ipynb` | Do user tags help? With a shuffled-tags control |
 | `notebooks/07_hybrid.ipynb` | Hybrid: weight grid on validation, test results, error by movie popularity |
-| `src/baselines.py` | `GlobalMean`, `MovieMean`, `Popularity` (shared `fit` / `predict` / `recommend` interface) |
+| `src/baselines.py` | `GlobalMean`, `MovieMean`, `Popularity`, `BiasBaseline` (shared `fit` / `predict` / `recommend` interface) |
 | `docs/1.2-theory-collaborative-filtering.md` | Theory part A: baselines, KNN, SVD |
 | `docs/1.2-theory-content-based.md` | Theory part B: content-based filtering |
 | `docs/1.3-example-data-and-processing.md` | The task, the data, the processing and the splits |
