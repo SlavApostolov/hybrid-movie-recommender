@@ -58,15 +58,25 @@ streamlit run app/app.py    # demo app: pick a user, see recommendations
 
 ## Results
 
-*Coming soon.* The comparison of all models will be in [`docs/results.csv`](docs/results.csv).
+Test set of the main split (for every user, the newest 20% of their ratings). RMSE and MAE: lower is better. Precision, Recall and NDCG at 10: higher is better; a movie in the top 10 counts as a hit if the user rated it 4.0 or higher. All settings were chosen on a separate validation set.
 
 | Model | RMSE | MAE | Precision@10 | Recall@10 | NDCG@10 |
 |---|---|---|---|---|---|
-| Baselines | | | | | |
-| KNN | | | | | |
-| SVD | | | | | |
-| Content-based | | | | | |
-| Hybrid | | | | | |
+| Popularity | - | - | 0.056 | 0.051 | 0.074 |
+| Movie mean (damping=10) | 1.005 | 0.778 | 0.043 | 0.033 | 0.055 |
+| User + movie bias (reg=3.0) | 0.893 | 0.687 | 0.010 | 0.009 | 0.013 |
+| User KNN (k=200, damping=1.0) | 0.909 | 0.695 | 0.063 | 0.060 | 0.085 |
+| User KNN (k=50, damping=10.0) | 0.953 | 0.737 | **0.076** | **0.074** | **0.100** |
+| SVD (factors=100, reg=10.0) | 0.885 | 0.683 | 0.063 | 0.051 | 0.081 |
+| Content-based (genres+year, k=30, damping=0.5) | 0.927 | 0.712 | 0.008 | 0.006 | 0.010 |
+| Hybrid SVD+content (w=0.2) | 0.881 | 0.679 | 0.063 | 0.050 | 0.080 |
+| Hybrid SVD+content (w=0.1, cold_start=1.0) | **0.880** | **0.675** | 0.040 | 0.022 | 0.048 |
+
+- **The hybrid predicts ratings best** on both splits. The gain over SVD is small and comes from rarely rated movies: for movies with 1-3 training ratings the adaptive hybrid reaches RMSE 0.894, against 0.909 for SVD and 0.914 for content alone.
+- **KNN builds the best top-10 list.** No model is best at both tasks.
+- **Most rating accuracy comes from user and movie biases:** a model with only those reaches 0.893.
+
+The full table, including the random split and more variants, is in [`docs/results.csv`](docs/results.csv); plots and the analysis by movie popularity are in [`notebooks/08_final_results.ipynb`](notebooks/08_final_results.ipynb). Rebuild the table with `python -m src.evaluation`.
 
 ## Project structure
 

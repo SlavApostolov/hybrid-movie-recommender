@@ -78,9 +78,9 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 ### Week 4: Hybrid and experiments
 
 - [x] **Hristo:** hybrid v1 (weighted blend of CF and content scores); optional v2 (switch to content for movies with few ratings): `src/hybrid.py`, tuned and analysed in `notebooks/07_hybrid.ipynb`, both in `default_models()` and the app
-- [ ] **Slav + Aram:** tune blend weights; ablation (CF only vs content only vs hybrid)
+- [x] **Slav + Aram:** tune blend weights; ablation (CF only vs content only vs hybrid) (weights tuned by Hristo in `notebooks/07_hybrid.ipynb`; ablation by Slav in `notebooks/08_final_results.ipynb`)
 - [x] **Slav:** add SVD and content-based to `default_models()` and the app; add a user bias + movie bias baseline (`BiasBaseline` in `src/baselines.py`)
-- [ ] **All:** final experiments, tables and plots
+- [x] **All:** final experiments, tables and plots (`notebooks/08_final_results.ipynb`; results table in the README)
 - [ ] **Hristo:** documentation 1.4 Experiments
 - [x] **Slav:** documentation 1.3 Example: data and processing: `docs/1.3-example-data-and-processing.md` (PR #19)
 - [ ] **Slav + Aram:** finalize theory section 1.2 (both parts are drafted; read, correct and check the references)
@@ -223,6 +223,7 @@ Notes (Windows and Git Bash):
 | `notebooks/06_content.ipynb` | Content-based tuning, cold start and a first blend check |
 | `notebooks/06b_content_tags.ipynb` | Do user tags help? With a shuffled-tags control |
 | `notebooks/07_hybrid.ipynb` | Hybrid: weight grid on validation, test results, error by movie popularity |
+| `notebooks/08_final_results.ipynb` | Final comparison of all models, plots, ablation by movie popularity |
 | `src/baselines.py` | `GlobalMean`, `MovieMean`, `Popularity`, `BiasBaseline` (shared `fit` / `predict` / `recommend` interface) |
 | `docs/1.2-theory-collaborative-filtering.md` | Theory part A: baselines, KNN, SVD |
 | `docs/1.2-theory-content-based.md` | Theory part B: content-based filtering |
