@@ -30,12 +30,14 @@ MIN_RATING, MAX_RATING = 0.5, 5.0
 
 
 class UserKNN:
+    """User-based k-nearest-neighbours; the method is described in the module docstring."""
     def __init__(self, n_neighbors=50, damping=1.0):
         self.n_neighbors = n_neighbors
         self.damping = damping
         self.name = f"User KNN (k={n_neighbors}, damping={damping})"
 
     def fit(self, train):
+        """Compute the user similarities and the score of every user-movie pair from `train`."""
         self.global_mean = train["rating"].mean()
         self.user_ids = np.sort(train["userId"].unique())
         self.movie_ids = np.sort(train["movieId"].unique())

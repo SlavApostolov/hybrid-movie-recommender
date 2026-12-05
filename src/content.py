@@ -97,6 +97,7 @@ def movie_features(movies, use_year=True, plots=None, plot_weight=0.0, tag_text=
 
 
 class ContentBased:
+    """Content-based recommender; the method is described in the module docstring."""
     def __init__(self, movies=None, n_neighbors=30, damping=0.5, use_year=True,
                  plot_weight=0.0, plots=None, tag_weight=0.0, tags=None):
         self.movies = movies  # None -> the MovieLens movies table
@@ -115,6 +116,7 @@ class ContentBased:
         self.name = f"Content-based ({features}, k={n_neighbors}, damping={damping})"
 
     def fit(self, train):
+        """Build the movie features and one profile per user from `train`."""
         # features cover *all* movies, also those without a single rating in train
         movies = load_movies() if self.movies is None else self.movies
         self.movie_ids = movies["movieId"].to_numpy()

@@ -90,8 +90,8 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 ### Week 5: Demo, polish, delivery
 
 - [ ] **Hristo:** finish the Streamlit demo (user history, recommendations with posters, "why")
-- [ ] **Slav:** clean the code, docstrings, a few unit tests
-- [ ] **Aram:** make notebooks reproducible (run top to bottom), `data/README.md`
+- [x] **Slav:** clean the code, docstrings, a few unit tests (docstrings added; baseline rankings made deterministic; 67 tests)
+- [x] **Aram:** make notebooks reproducible (run top to bottom), `data/README.md` (done by Slav: all notebooks re-run in order on Python 3.13, `docs/results.csv` reproduced)
 - [ ] **All:** each person writes the README section for their own part
 - [ ] **All:** assemble and proofread documentation 1.1-1.4, cite MovieLens (Harper and Konstan, 2015)
 - [ ] **All:** rehearse the defense; every person explains every model
