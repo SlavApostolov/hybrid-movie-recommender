@@ -37,11 +37,13 @@ MODELS = {
 
 @st.cache_data
 def load_data():
+    """All ratings and the movies table (cached by Streamlit)."""
     return load_ratings(), load_movies().set_index("movieId")
 
 
 @st.cache_resource
 def trained_model(label):
+    """The model behind `label`, trained on all ratings (cached by Streamlit)."""
     ratings, _ = load_data()
     return MODELS[label]().fit(ratings)
 
@@ -65,6 +67,7 @@ COLUMNS = {
 
 
 def show_movies(table):
+    """Show a movies table with fixed column widths."""
     st.dataframe(table, column_config=COLUMNS, width="stretch")
 
 

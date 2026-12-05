@@ -46,6 +46,7 @@ def blend(cf_prediction, content_prediction, n_ratings, weight, cold_start=0.0):
 
 
 class Hybrid:
+    """Blend of a collaborative filtering model (default SVD) and the content model."""
     def __init__(self, cf=None, content=None, weight=0.2, cold_start=0.0):
         self.cf = SVD(n_factors=100, reg=10.0) if cf is None else cf
         self.content = ContentBased() if content is None else content
@@ -56,6 +57,7 @@ class Hybrid:
         self.name = f"Hybrid {cf_short}+content ({settings})"
 
     def fit(self, train):
+        """Fit both parts on `train` and remember how many ratings each movie has."""
         self.cf.fit(train)
         self.content.fit(train)
         self.n_ratings = train["movieId"].value_counts()

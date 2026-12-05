@@ -14,6 +14,7 @@ EXTRACTED_DIR = RAW_DIR / DATASET
 
 
 def download_movielens():
+    """Download and extract MovieLens into data/raw/, unless it is already there."""
     if (EXTRACTED_DIR / "ratings.csv").exists():
         print("MovieLens is already downloaded, skipping.")
         return
