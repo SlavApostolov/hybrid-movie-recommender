@@ -69,6 +69,7 @@ class UserKNN:
         row_index = np.arange(len(similarity))[:, None]
         weights = np.zeros_like(similarity)
         weights[row_index, top] = similarity[row_index, top]
+        self.neighbors = self.user_ids[top]  # userIds of each user's neighbours (for explanations)
 
         # 5. weighted average deviation of the neighbours who rated each movie
         numerator = weights @ deviations

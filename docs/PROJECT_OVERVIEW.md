@@ -89,7 +89,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 
 ### Week 5: Demo, polish, delivery
 
-- [ ] **Hristo:** finish the Streamlit demo (user history, recommendations with posters, "why")
+- [x] **Hristo:** finish the Streamlit demo (user history, recommendations with posters, "why"): `app/app.py`, `src/explain.py`, `src/posters.py` (posters need `TMDB_API_KEY` in `.env`)
 - [x] **Slav:** clean the code, docstrings, a few unit tests (docstrings added; baseline rankings made deterministic; 67 tests)
 - [x] **Aram:** make notebooks reproducible (run top to bottom), `data/README.md` (done by Slav: all notebooks re-run in order on Python 3.13, `docs/results.csv` reproduced)
 - [ ] **All:** each person writes the README section for their own part
@@ -230,5 +230,7 @@ Notes (Windows and Git Bash):
 | `docs/1.3-example-data-and-processing.md` | The task, the data, the processing and the splits |
 | `docs/` | Documentation (1.1-1.4), this overview, `results.csv` |
 | `models/` | Saved trained models (git-ignored) |
-| `app/app.py` | Streamlit demo: pick a user and a model, see their top-rated movies and the recommendations |
+| `app/app.py` | Streamlit demo: pick a user and a model, see their history, the recommendations as cards with posters, and why each movie was recommended |
+| `src/explain.py` | Explanations for the demo: similar liked movies, neighbours' ratings, the hybrid's CF and content parts |
+| `src/posters.py` | Poster URLs from TMDB for the demo (same key as `src/fetch_plots.py`) |
 | `data/` | MovieLens files (git-ignored, downloaded by the script) |
