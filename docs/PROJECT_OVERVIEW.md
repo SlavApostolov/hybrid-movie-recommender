@@ -81,7 +81,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **Slav + Aram:** tune blend weights; ablation (CF only vs content only vs hybrid) (weights tuned by Hristo in `notebooks/07_hybrid.ipynb`; ablation by Slav in `notebooks/08_final_results.ipynb`)
 - [x] **Slav:** add SVD and content-based to `default_models()` and the app; add a user bias + movie bias baseline (`BiasBaseline` in `src/baselines.py`)
 - [x] **All:** final experiments, tables and plots (`notebooks/08_final_results.ipynb`; results table in the README)
-- [ ] **Hristo:** documentation 1.4 Experiments
+- [x] **Hristo:** documentation 1.4 Experiments: `docs/1.4-experiments.md`
 - [x] **Slav:** documentation 1.3 Example: data and processing: `docs/1.3-example-data-and-processing.md` (PR #19)
 - [ ] **Slav + Aram:** finalize theory section 1.2 (both parts are drafted; read, correct and check the references)
 
