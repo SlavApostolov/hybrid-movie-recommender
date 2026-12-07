@@ -49,7 +49,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **Hristo:** metrics: RMSE, MAE, Precision@K, Recall@K, NDCG@K in `src/metrics.py`, with tests (PR #6)
 - [x] **Slav + Hristo:** baselines: global mean, per-movie mean, popularity ranking in `src/baselines.py`, results in `notebooks/02_baselines.ipynb` and `docs/results.csv` (done by Hristo)
 - [x] **Aram:** explore `movies.csv` and `tags.csv`, clean genres, plan the feature set (done by Slav: `notebooks/03_explore_movies.ipynb`, PR #9)
-- [ ] **Hristo:** documentation 1.1 Introduction (idea, terminology, approaches)
+- [x] **Hristo:** documentation 1.1 Introduction (idea, terminology, approaches): `docs/1.1-introduction.md`
 
 **Done when:** a baseline results table exists and the metrics code is tested.
 
