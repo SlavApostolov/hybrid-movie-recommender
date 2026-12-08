@@ -39,7 +39,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **Slav:** virtual environment (Python 3.13), data download script `src/download_data.py` (PR #2)
 - [x] **Slav:** teammates added to the repo
 - [x] **Hristo:** clone, create venv, `pip install -r requirements.txt`, run `python src/download_data.py`
-- [ ] **Aram:** clone, create venv, `pip install -r requirements.txt`, run `python src/download_data.py`
+- [x] **Aram:** clone, create venv, `pip install -r requirements.txt`, run `python src/download_data.py`
 - [x] **Hristo:** README with overview, setup steps and results (skeleton done; full version in Week 5)
 
 ### Week 1: Foundations and baselines
@@ -83,7 +83,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **All:** final experiments, tables and plots (`notebooks/08_final_results.ipynb`; results table in the README)
 - [x] **Hristo:** documentation 1.4 Experiments: `docs/1.4-experiments.md`
 - [x] **Slav:** documentation 1.3 Example: data and processing: `docs/1.3-example-data-and-processing.md` (PR #19)
-- [ ] **Slav + Aram:** finalize theory section 1.2 (both parts are drafted; read, correct and check the references)
+- [x] **Slav + Aram:** finalize theory section 1.2 (both parts are drafted; read, correct and check the references)
 
 **Done when:** the final comparison table exists and the hybrid is analysed honestly, even if it does not win everywhere.
 
