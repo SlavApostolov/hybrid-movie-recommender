@@ -49,7 +49,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **Hristo:** metrics: RMSE, MAE, Precision@K, Recall@K, NDCG@K in `src/metrics.py`, with tests (PR #6)
 - [x] **Slav + Hristo:** baselines: global mean, per-movie mean, popularity ranking in `src/baselines.py`, results in `notebooks/02_baselines.ipynb` and `docs/results.csv` (done by Hristo)
 - [x] **Aram:** explore `movies.csv` and `tags.csv`, clean genres, plan the feature set (done by Slav: `notebooks/03_explore_movies.ipynb`, PR #9)
-- [ ] **Hristo:** documentation 1.1 Introduction (idea, terminology, approaches)
+- [x] **Hristo:** documentation 1.1 Introduction (idea, terminology, approaches): `docs/1.1-introduction.md`
 
 **Done when:** a baseline results table exists and the metrics code is tested.
 
@@ -81,7 +81,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **Slav + Aram:** tune blend weights; ablation (CF only vs content only vs hybrid) (weights tuned by Hristo in `notebooks/07_hybrid.ipynb`; ablation by Slav in `notebooks/08_final_results.ipynb`)
 - [x] **Slav:** add SVD and content-based to `default_models()` and the app; add a user bias + movie bias baseline (`BiasBaseline` in `src/baselines.py`)
 - [x] **All:** final experiments, tables and plots (`notebooks/08_final_results.ipynb`; results table in the README)
-- [ ] **Hristo:** documentation 1.4 Experiments
+- [x] **Hristo:** documentation 1.4 Experiments: `docs/1.4-experiments.md`
 - [x] **Slav:** documentation 1.3 Example: data and processing: `docs/1.3-example-data-and-processing.md` (PR #19)
 - [x] **Slav + Aram:** finalize theory section 1.2 (both parts are drafted; read, correct and check the references)
 
@@ -89,7 +89,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 
 ### Week 5: Demo, polish, delivery
 
-- [ ] **Hristo:** finish the Streamlit demo (user history, recommendations with posters, "why")
+- [x] **Hristo:** finish the Streamlit demo (user history, recommendations with posters, "why"): `app/app.py`, `src/explain.py`, `src/posters.py` (posters need `TMDB_API_KEY` in `.env`)
 - [x] **Slav:** clean the code, docstrings, a few unit tests (docstrings added; baseline rankings made deterministic; 67 tests)
 - [x] **Aram:** make notebooks reproducible (run top to bottom), `data/README.md` (done by Slav: all notebooks re-run in order on Python 3.13, `docs/results.csv` reproduced)
 - [ ] **All:** each person writes the README section for their own part
@@ -230,5 +230,7 @@ Notes (Windows and Git Bash):
 | `docs/1.3-example-data-and-processing.md` | The task, the data, the processing and the splits |
 | `docs/` | Documentation (1.1-1.4), this overview, `results.csv` |
 | `models/` | Saved trained models (git-ignored) |
-| `app/app.py` | Streamlit demo: pick a user and a model, see their top-rated movies and the recommendations |
+| `app/app.py` | Streamlit demo: pick a user and a model, see their history, the recommendations as cards with posters, and why each movie was recommended |
+| `src/explain.py` | Explanations for the demo: similar liked movies, neighbours' ratings, the hybrid's CF and content parts |
+| `src/posters.py` | Poster URLs from TMDB for the demo (same key as `src/fetch_plots.py`) |
 | `data/` | MovieLens files (git-ignored, downloaded by the script) |

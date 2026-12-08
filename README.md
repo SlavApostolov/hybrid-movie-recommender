@@ -56,6 +56,8 @@ jupyter lab                 # open the notebooks in notebooks/
 streamlit run app/app.py    # demo app: pick a user, see recommendations
 ```
 
+Optional: for movie posters in the app and plot texts for the content model, copy `.env.example` to `.env` and add a free [TMDB](https://www.themoviedb.org/) API key.
+
 ## Results
 
 Test set of the main split (for every user, the newest 20% of their ratings). RMSE and MAE: lower is better. Precision, Recall and NDCG at 10: higher is better; a movie in the top 10 counts as a hit if the user rated it 4.0 or higher. All settings were chosen on a separate validation set.
@@ -77,6 +79,67 @@ Test set of the main split (for every user, the newest 20% of their ratings). RM
 - **Most rating accuracy comes from user and movie biases:** a model with only those reaches 0.893.
 
 The full table, including the random split and more variants, is in [`docs/results.csv`](docs/results.csv); plots and the analysis by movie popularity are in [`notebooks/08_final_results.ipynb`](notebooks/08_final_results.ipynb). Rebuild the table with `python -m src.evaluation`.
+
+## Evaluation
+
+*Code: `src/metrics.py`, `src/evaluation.py`. Tests: `tests/test_metrics.py`, `tests/test_evaluation.py`.*
+
+Every model has the same interface (`fit(train)`, `predict(rows)`, `recommend(user, k)` and a `name`), so one pipeline scores them all on the same data:
+
+```python
+from src.evaluation import evaluate, run_experiments, save_results
+
+row = evaluate(model, train, test)              # one row: RMSE, MAE, Precision/Recall/NDCG@10
+results = run_experiments([model_a, model_b])   # every model on both splits
+save_results(results)                           # update docs/results.csv
+```
+
+- **Rating measures:** RMSE and MAE over all test ratings.
+- **List measures:** Precision@10, Recall@10 and NDCG@10. A recommended movie is a hit if the user rated it 4.0 or higher in the test set. A user who gets no recommendations scores 0, so skipping users is not rewarded.
+- **Shared table:** `save_results` replaces only the rows of the models it is given, so teammates can add their models without overwriting each other. `python -m src.evaluation` rebuilds the whole table from `default_models()`.
+- A model that cannot predict ratings (popularity) or cannot rank (global mean) gets an empty cell instead of a misleading number.
+
+## Hybrid model
+
+*Code: `src/hybrid.py`. Tuning and analysis: `notebooks/07_hybrid.ipynb`. Details: [`docs/1.4-experiments.md`](docs/1.4-experiments.md).*
+
+The hybrid blends the rating predictions of SVD and the content-based model:
+
+$$\hat r_{ui} = (1 - a_i)\,\hat r^{\text{SVD}}_{ui} + a_i\,\hat r^{\text{content}}_{ui}, \qquad a_i = w + (1 - w)\,\frac{c}{n_i + c}$$
+
+where $n_i$ is the number of training ratings of movie $i$.
+
+| Version | Setting | Content weight |
+|---|---|---|
+| v1, weighted blend | `Hybrid(weight=0.2)` | 0.2 for every movie |
+| v2, adaptive blend | `Hybrid(weight=0.1, cold_start=1.0)` | 1.0 for a movie without ratings, 0.55 with one rating, falling toward 0.1 as ratings come in |
+
+Both settings were chosen on a validation set (a grid over the weight and `cold_start`, with SVD and KNN as the CF part; SVD was the better partner).
+
+- **Best rating prediction of all models:** test RMSE 0.880 (v2) against 0.885 for SVD and 0.927 for content alone, on both splits.
+- **The gain comes from rarely rated movies:** for movies with 1-3 training ratings v2 beats both of its parts (0.894 against 0.909 and 0.914); for popular movies it is level with SVD.
+- **It does not improve the top-10 list:** v1 is level with SVD; v2 is worse, because about half of its recommendations are movies nobody has rated yet. For lists, user KNN remains best.
+
+## Demo app
+
+*Code: `app/app.py`, `src/explain.py`, `src/posters.py`.*
+
+```bash
+streamlit run app/app.py
+```
+
+Pick a user and a model in the sidebar. The models are trained on all ratings (the first time each model is chosen; then cached).
+
+- **The user at a glance:** number of ratings, average rating, favourite genres.
+- **Recommendations:** one card per movie with poster, genres and predicted rating, and a **"Why?"** section:
+  - hybrid: the SVD and content predictions, the content weight used for this movie and the blended result;
+  - user KNN: how many of the 50 most similar users rated the movie, and their average;
+  - every model: the user's well-rated movies most similar to it in genres and decade, and how many users rated it.
+- **Rating history:** distribution of the user's ratings, genres of their well-rated movies, and every rated movie with its date.
+
+**Posters** come from TMDB and need a free API key: copy `.env.example` to `.env` and set `TMDB_API_KEY` (the same key as for the plot texts). Without a key the app works the same, only without posters.
+
+New models appear in the app after adding them to the `MODELS` dict in `app/app.py`.
 
 ## Project structure
 
