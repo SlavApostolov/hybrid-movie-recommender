@@ -99,6 +99,26 @@ save_results(results)                           # update docs/results.csv
 - **Shared table:** `save_results` replaces only the rows of the models it is given, so teammates can add their models without overwriting each other. `python -m src.evaluation` rebuilds the whole table from `default_models()`.
 - A model that cannot predict ratings (popularity) or cannot rank (global mean) gets an empty cell instead of a misleading number.
 
+## Content-based model
+
+*Code: `src/content.py`, `src/fetch_plots.py`. Tests: `tests/test_content.py`, `tests/test_fetch_plots.py`. Notebooks: `notebooks/03_explore_movies.ipynb`, `notebooks/06_content.ipynb`, `notebooks/06b_content_tags.ipynb`. Theory: [`docs/1.2-theory-content-based.md`](docs/1.2-theory-content-based.md).*
+
+The content-based model looks only at movie descriptions and a single user's own ratings, so it can score movies that nobody else has rated yet (item cold start).
+
+- **Movie features:** unit-length TF-IDF vectors built from genres and release decade (e.g. `1990s`). Optionally blends in TMDB plot summaries (`plot_weight`, cached via `python -m src.fetch_plots`) and leak-safe user tags (`tag_weight`, restricted to tags written at or before each author's last training rating, excluding noise tags such as `in netflix queue`). Because vectors have length 1, cosine similarity is their dot product.
+- **Rating prediction (`predict`):** takes the `n_neighbors` movies the user rated that are most similar to the target movie, and adds their similarity-weighted rating deviation (shrunk by `damping`) to the user's mean rating.
+- **Top-N list (`recommend`):** builds a user profile as the deviation-weighted sum of the user's rated movie vectors, then returns the unrated movies most similar to that profile.
+
+| Variant | Setting | RMSE | NDCG@10 |
+|---|---|---|---|
+| Genres + decade (default) | `ContentBased(n_neighbors=30, damping=0.5)` | 0.927 | 0.010 |
+| Genres + decade + plots | `ContentBased(n_neighbors=30, damping=0.1, plot_weight=0.5)` | 0.924 | 0.006 |
+| Plots only | `ContentBased(n_neighbors=30, damping=0.5, plot_weight=1.0)` | 0.960 | 0.010 |
+
+- **Wins where collaborative filtering has no data:** overall RMSE is higher than SVD (0.927 vs 0.885), but on movies never rated in training it reaches 0.953 (genres + plot) against 0.985 for SVD, motivating the hybrid.
+- **Weak top-10 lists:** NDCG@10 is at most 0.010 (vs 0.074 for popularity and 0.100 for User KNN), because content similarity ignores popularity and many movies share the exact same genres and decade.
+- **Plots help slightly; user tags do not:** TMDB plot text gives a small RMSE gain (0.927 to 0.924) and breaks genre ties, while a shuffled-tags control in `notebooks/06b_content_tags.ipynb` showed tags add no usable signal (`tag_weight=0.0` by default).
+
 ## Hybrid model
 
 *Code: `src/hybrid.py`. Tuning and analysis: `notebooks/07_hybrid.ipynb`. Details: [`docs/1.4-experiments.md`](docs/1.4-experiments.md).*
