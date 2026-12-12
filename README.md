@@ -146,6 +146,10 @@ Both settings were chosen on a validation set (a grid over the weight and `cold_
 
 ## Demo app
 
+![The demo app showing recommendations for one user, with posters and a "Why?" button for each movie](docs/images/demo.png)
+
+*Recommendations for user 1 from the hybrid model. Posters from [TMDB](https://www.themoviedb.org/).*
+
 *Code: `app/app.py`, `src/explain.py`, `src/posters.py`.*
 
 ```bash
