@@ -1,7 +1,7 @@
 # Hybrid Movie Recommender: Project Overview
 
 *Course: Applying Artificial Intelligence (AAI), topic 4: "Recommender systems - hybrid approach".*
-*Status as of 30 Nov 2026. Update the checkboxes as work is merged into `dev`.*
+*Status as of 12 Dec 2026. Update the checkboxes as work is merged into `dev`.*
 
 ## 1. What we are building
 
@@ -25,7 +25,7 @@ A movie recommender that combines two approaches and measures whether the combin
 | **Aram** | Content-Based Model | Genre/tag/plot features, TF-IDF, similarity, TMDB enrichment, cold-start tests, content theory |
 | **Hristo** | Evaluation, Hybrid and App | Metrics code, evaluation pipeline, hybrid blending, Streamlit demo, README, sections 1.1 and 1.4, final assembly |
 
-As of 30 Nov, Aram has no commits yet, so the content-based tasks of Weeks 1-3 were done by Slav. Aram's remaining tasks need to be agreed.
+The content-based code of Weeks 1-3 was written by Slav. Aram joined later with the final version of theory section 1.2 and the README section on the content-based model.
 
 Everyone: make real commits, review at least one teammate's Pull Request, and be able to explain **all** models at the defense.
 
@@ -92,7 +92,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **Hristo:** finish the Streamlit demo (user history, recommendations with posters, "why"): `app/app.py`, `src/explain.py`, `src/posters.py` (posters need `TMDB_API_KEY` in `.env`)
 - [x] **Slav:** clean the code, docstrings, a few unit tests (docstrings added; baseline rankings made deterministic; 67 tests)
 - [x] **Aram:** make notebooks reproducible (run top to bottom), `data/README.md` (done by Slav: all notebooks re-run in order on Python 3.13, `docs/results.csv` reproduced)
-- [ ] **All:** each person writes the README section for their own part
+- [x] **All:** each person writes the README section for their own part
 - [ ] **All:** assemble and proofread documentation 1.1-1.4, cite MovieLens (Harper and Konstan, 2015)
 - [ ] **All:** rehearse the defense; every person explains every model
 - [ ] Repo description and topics; optional deploy on Streamlit Community Cloud
@@ -105,16 +105,14 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 
 ## 4. Schedule note
 
-The data work, the baselines, both collaborative filtering models and the content-based model are merged. The project is behind the original 5-week plan, and the exact deadline should be confirmed.
+All models, the demo app and documentation sections 1.1 to 1.4 are in `dev`. What is left:
 
-Priorities for the remaining time:
+1. Read the whole documentation once as a single text and check the references against the sources.
+2. Add a screenshot of the demo to the README.
+3. Merge `dev` into `main`, which is still on an older version, and set the repository description and topics.
+4. Practise the defense.
 
-1. ~~**Hybrid model** (Hristo).~~ Done: `src/hybrid.py` and `notebooks/07_hybrid.ipynb`.
-2. **Documentation 1.1-1.4**, a graded deliverable. Sections 1.2 (both parts) and 1.3 are drafted in `docs/`; sections 1.1 and 1.4 are still missing. The notebooks give most of the material.
-3. Final experiments, the app and the README results.
-4. Merge `dev` into `main` once the hybrid works.
-
-Item-based KNN, the `surprise` comparison and the stretch goals are optional: do them only if time is left.
+Item-based KNN, the `surprise` comparison, online deployment and the stretch goals stay optional.
 
 ## 5. Findings so far
 
@@ -225,9 +223,11 @@ Notes (Windows and Git Bash):
 | `notebooks/07_hybrid.ipynb` | Hybrid: weight grid on validation, test results, error by movie popularity |
 | `notebooks/08_final_results.ipynb` | Final comparison of all models, plots, ablation by movie popularity |
 | `src/baselines.py` | `GlobalMean`, `MovieMean`, `Popularity`, `BiasBaseline` (shared `fit` / `predict` / `recommend` interface) |
+| `docs/1.1-introduction.md` | Idea, goal, terminology and approaches |
 | `docs/1.2-theory-collaborative-filtering.md` | Theory part A: baselines, KNN, SVD |
 | `docs/1.2-theory-content-based.md` | Theory part B: content-based filtering |
 | `docs/1.3-example-data-and-processing.md` | The task, the data, the processing and the splits |
+| `docs/1.4-experiments.md` | Tuning, results, ablation and conclusions |
 | `docs/` | Documentation (1.1-1.4), this overview, `results.csv` |
 | `models/` | Saved trained models (git-ignored) |
 | `app/app.py` | Streamlit demo: pick a user and a model, see their history, the recommendations as cards with posters, and why each movie was recommended |

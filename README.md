@@ -80,6 +80,30 @@ Test set of the main split (for every user, the newest 20% of their ratings). RM
 
 The full table, including the random split and more variants, is in [`docs/results.csv`](docs/results.csv); plots and the analysis by movie popularity are in [`notebooks/08_final_results.ipynb`](notebooks/08_final_results.ipynb). Rebuild the table with `python -m src.evaluation`.
 
+## Data and collaborative filtering
+
+*Code: `src/data.py`, `src/knn.py`, `src/svd.py`. Notebooks: `01_explore_ratings`, `04_knn` and `05_svd` in `notebooks/`. More detail: [theory](docs/1.2-theory-collaborative-filtering.md) and [data](docs/1.3-example-data-and-processing.md).*
+
+### The data
+
+We started by looking at what we actually had. There are 100,836 ratings, which sounds like a lot until you see that 610 users and 9,724 movies give almost 6 million possible pairs. More than 98% of them are empty. It is also very uneven: half of the movies have three ratings or fewer.
+
+To test the models we hold out the newest 20% of each user's ratings. Our first idea was to cut everything at one date, but that did not work here. Most people rate all their movies within a short period, so only 9.5% of the users in the test period had any ratings before it.
+
+### User KNN
+
+This one is easy to explain: find the users who rate like you do, and see what they thought of the movie. We subtract each user's average first, because a 4 from a harsh rater means more than a 4 from someone who gives 4 to everything.
+
+The setting that mattered most was damping. Without it, a movie that one or two similar users loved goes straight to the top, and the top 10 list is close to useless.
+
+### SVD
+
+Here every user and movie gets a list of learned numbers, plus a bias (does this user rate high, is this movie liked in general). We train it with alternating least squares, written in NumPy.
+
+It predicts ratings better than KNN (RMSE 0.885 against 0.909). What we did not expect is that the biases alone already reach 0.893, so the learned factors add much less than we thought. They do matter for the top 10 list.
+
+For that list KNN is still the better choice: NDCG@10 of 0.100, compared with 0.081 for SVD and 0.074 for just recommending popular movies.
+
 ## Evaluation
 
 *Code: `src/metrics.py`, `src/evaluation.py`. Tests: `tests/test_metrics.py`, `tests/test_evaluation.py`.*
