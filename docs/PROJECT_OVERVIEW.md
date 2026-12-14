@@ -1,7 +1,7 @@
 # Hybrid Movie Recommender: Project Overview
 
 *Course: Applying Artificial Intelligence (AAI), topic 4: "Recommender systems - hybrid approach".*
-*Status as of 30 Nov 2026. Update the checkboxes as work is merged into `dev`.*
+*Status as of 12 Dec 2026. Update the checkboxes as work is merged into `dev`.*
 
 ## 1. What we are building
 
@@ -25,7 +25,7 @@ A movie recommender that combines two approaches and measures whether the combin
 | **Aram** | Content-Based Model | Genre/tag/plot features, TF-IDF, similarity, TMDB enrichment, cold-start tests, content theory |
 | **Hristo** | Evaluation, Hybrid and App | Metrics code, evaluation pipeline, hybrid blending, Streamlit demo, README, sections 1.1 and 1.4, final assembly |
 
-As of 30 Nov, Aram has no commits yet, so the content-based tasks of Weeks 1-3 were done by Slav. Aram's remaining tasks need to be agreed.
+The content-based code of Weeks 1-3 was written by Slav. Aram joined later with the final version of theory section 1.2 and the README section on the content-based model.
 
 Everyone: make real commits, review at least one teammate's Pull Request, and be able to explain **all** models at the defense.
 
@@ -39,7 +39,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **Slav:** virtual environment (Python 3.13), data download script `src/download_data.py` (PR #2)
 - [x] **Slav:** teammates added to the repo
 - [x] **Hristo:** clone, create venv, `pip install -r requirements.txt`, run `python src/download_data.py`
-- [ ] **Aram:** clone, create venv, `pip install -r requirements.txt`, run `python src/download_data.py`
+- [x] **Aram:** clone, create venv, `pip install -r requirements.txt`, run `python src/download_data.py`
 - [x] **Hristo:** README with overview, setup steps and results (skeleton done; full version in Week 5)
 
 ### Week 1: Foundations and baselines
@@ -49,7 +49,7 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 - [x] **Hristo:** metrics: RMSE, MAE, Precision@K, Recall@K, NDCG@K in `src/metrics.py`, with tests (PR #6)
 - [x] **Slav + Hristo:** baselines: global mean, per-movie mean, popularity ranking in `src/baselines.py`, results in `notebooks/02_baselines.ipynb` and `docs/results.csv` (done by Hristo)
 - [x] **Aram:** explore `movies.csv` and `tags.csv`, clean genres, plan the feature set (done by Slav: `notebooks/03_explore_movies.ipynb`, PR #9)
-- [ ] **Hristo:** documentation 1.1 Introduction (idea, terminology, approaches)
+- [x] **Hristo:** documentation 1.1 Introduction (idea, terminology, approaches): `docs/1.1-introduction.md`
 
 **Done when:** a baseline results table exists and the metrics code is tested.
 
@@ -78,21 +78,21 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 ### Week 4: Hybrid and experiments
 
 - [x] **Hristo:** hybrid v1 (weighted blend of CF and content scores); optional v2 (switch to content for movies with few ratings): `src/hybrid.py`, tuned and analysed in `notebooks/07_hybrid.ipynb`, both in `default_models()` and the app
-- [ ] **Slav + Aram:** tune blend weights; ablation (CF only vs content only vs hybrid)
-- [ ] **Slav:** add SVD and content-based to `default_models()` and the app; add a user bias + movie bias baseline
-- [ ] **All:** final experiments, tables and plots
-- [ ] **Hristo:** documentation 1.4 Experiments
+- [x] **Slav + Aram:** tune blend weights; ablation (CF only vs content only vs hybrid) (weights tuned by Hristo in `notebooks/07_hybrid.ipynb`; ablation by Slav in `notebooks/08_final_results.ipynb`)
+- [x] **Slav:** add SVD and content-based to `default_models()` and the app; add a user bias + movie bias baseline (`BiasBaseline` in `src/baselines.py`)
+- [x] **All:** final experiments, tables and plots (`notebooks/08_final_results.ipynb`; results table in the README)
+- [x] **Hristo:** documentation 1.4 Experiments: `docs/1.4-experiments.md`
 - [x] **Slav:** documentation 1.3 Example: data and processing: `docs/1.3-example-data-and-processing.md` (PR #19)
-- [ ] **Slav + Aram:** finalize theory section 1.2 (both parts are drafted; read, correct and check the references)
+- [x] **Slav + Aram:** finalize theory section 1.2 (both parts are drafted; read, correct and check the references)
 
 **Done when:** the final comparison table exists and the hybrid is analysed honestly, even if it does not win everywhere.
 
 ### Week 5: Demo, polish, delivery
 
-- [ ] **Hristo:** finish the Streamlit demo (user history, recommendations with posters, "why")
-- [ ] **Slav:** clean the code, docstrings, a few unit tests
-- [ ] **Aram:** make notebooks reproducible (run top to bottom), `data/README.md`
-- [ ] **All:** each person writes the README section for their own part
+- [x] **Hristo:** finish the Streamlit demo (user history, recommendations with posters, "why"): `app/app.py`, `src/explain.py`, `src/posters.py` (posters need `TMDB_API_KEY` in `.env`)
+- [x] **Slav:** clean the code, docstrings, a few unit tests (docstrings added; baseline rankings made deterministic; 67 tests)
+- [x] **Aram:** make notebooks reproducible (run top to bottom), `data/README.md` (done by Slav: all notebooks re-run in order on Python 3.13, `docs/results.csv` reproduced)
+- [x] **All:** each person writes the README section for their own part
 - [ ] **All:** assemble and proofread documentation 1.1-1.4, cite MovieLens (Harper and Konstan, 2015)
 - [ ] **All:** rehearse the defense; every person explains every model
 - [ ] Repo description and topics; optional deploy on Streamlit Community Cloud
@@ -105,16 +105,14 @@ Legend: `[x]` done and merged into `dev`, `[ ]` not done yet.
 
 ## 4. Schedule note
 
-The data work, the baselines, both collaborative filtering models and the content-based model are merged. The project is behind the original 5-week plan, and the exact deadline should be confirmed.
+All models, the demo app and documentation sections 1.1 to 1.4 are in `dev`. What is left:
 
-Priorities for the remaining time:
+1. Read the whole documentation once as a single text and check the references against the sources.
+2. Add a screenshot of the demo to the README.
+3. Merge `dev` into `main`, which is still on an older version, and set the repository description and topics.
+4. Practise the defense.
 
-1. ~~**Hybrid model** (Hristo).~~ Done: `src/hybrid.py` and `notebooks/07_hybrid.ipynb`.
-2. **Documentation 1.1-1.4**, a graded deliverable. Sections 1.2 (both parts) and 1.3 are drafted in `docs/`; sections 1.1 and 1.4 are still missing. The notebooks give most of the material.
-3. Final experiments, the app and the README results.
-4. Merge `dev` into `main` once the hybrid works.
-
-Item-based KNN, the `surprise` comparison and the stretch goals are optional: do them only if time is left.
+Item-based KNN, the `surprise` comparison, online deployment and the stretch goals stay optional.
 
 ## 5. Findings so far
 
@@ -134,6 +132,7 @@ Item-based KNN, the `surprise` comparison and the stretch goals are optional: do
 |---|---|---|
 | Global mean | 1.069 | - |
 | Movie mean (damping=10) | 1.005 | 0.055 |
+| User + movie bias (reg=3) | 0.893 | 0.013 |
 | Popularity | - | 0.074 |
 | User KNN (k=200, damping=1) | 0.909 | 0.085 |
 | User KNN (k=50, damping=10) | 0.953 | **0.100** |
@@ -147,7 +146,7 @@ Item-based KNN, the `surprise` comparison and the stretch goals are optional: do
 The full table, including the random split, is in `docs/results.csv`.
 
 - **SVD predicts ratings best, KNN builds the best top-10 list.** On the random split, SVD's top-10 list is below popularity.
-- **Biases explain most of SVD's rating accuracy:** a model with zero factors reaches validation RMSE 0.880, against 0.874 for the best SVD.
+- **Biases explain most of SVD's rating accuracy:** the user + movie bias baseline (SVD without factors) reaches test RMSE 0.893, against 0.885 for SVD and 0.909 for KNN, but its top-10 list is weak (NDCG@10 0.013).
 - **Content helps on movies never rated in training:** RMSE 0.953 (genres and plot) against 0.985 for SVD.
 - **Plot text changes little** for rating prediction and does not help the top-10 list.
 - **Tags add no usable information:** a tag weight lowers the error slightly, but the same gain appears when the tag text is shuffled between movies (`notebooks/06b_content_tags.ipynb`).
@@ -222,11 +221,16 @@ Notes (Windows and Git Bash):
 | `notebooks/06_content.ipynb` | Content-based tuning, cold start and a first blend check |
 | `notebooks/06b_content_tags.ipynb` | Do user tags help? With a shuffled-tags control |
 | `notebooks/07_hybrid.ipynb` | Hybrid: weight grid on validation, test results, error by movie popularity |
-| `src/baselines.py` | `GlobalMean`, `MovieMean`, `Popularity` (shared `fit` / `predict` / `recommend` interface) |
+| `notebooks/08_final_results.ipynb` | Final comparison of all models, plots, ablation by movie popularity |
+| `src/baselines.py` | `GlobalMean`, `MovieMean`, `Popularity`, `BiasBaseline` (shared `fit` / `predict` / `recommend` interface) |
+| `docs/1.1-introduction.md` | Idea, goal, terminology and approaches |
 | `docs/1.2-theory-collaborative-filtering.md` | Theory part A: baselines, KNN, SVD |
 | `docs/1.2-theory-content-based.md` | Theory part B: content-based filtering |
 | `docs/1.3-example-data-and-processing.md` | The task, the data, the processing and the splits |
+| `docs/1.4-experiments.md` | Tuning, results, ablation and conclusions |
 | `docs/` | Documentation (1.1-1.4), this overview, `results.csv` |
 | `models/` | Saved trained models (git-ignored) |
-| `app/app.py` | Streamlit demo: pick a user and a model, see their top-rated movies and the recommendations |
+| `app/app.py` | Streamlit demo: pick a user and a model, see their history, the recommendations as cards with posters, and why each movie was recommended |
+| `src/explain.py` | Explanations for the demo: similar liked movies, neighbours' ratings, the hybrid's CF and content parts |
+| `src/posters.py` | Poster URLs from TMDB for the demo (same key as `src/fetch_plots.py`) |
 | `data/` | MovieLens files (git-ignored, downloaded by the script) |

@@ -32,6 +32,7 @@ MIN_RATING, MAX_RATING = 0.5, 5.0
 
 
 class SVD:
+    """Matrix factorization with user and movie biases, trained with alternating least squares."""
     def __init__(self, n_factors=50, reg=10.0, n_iterations=15, random_state=42):
         self.n_factors = n_factors
         self.reg = reg
@@ -40,6 +41,7 @@ class SVD:
         self.name = f"SVD (factors={n_factors}, reg={reg})"
 
     def fit(self, train):
+        """Learn the biases and factors of all users and movies from `train`."""
         self.global_mean = train["rating"].mean()
         self.user_ids, users = np.unique(train["userId"].to_numpy(), return_inverse=True)
         self.movie_ids, movies = np.unique(train["movieId"].to_numpy(), return_inverse=True)

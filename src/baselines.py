@@ -13,14 +13,20 @@ All models share one interface, so the evaluation code can treat them alike:
   movie with a single 5.0 rating does not top the list.
 - `Popularity`: recommends the most-rated movies. It does not predict ratings,
   so it only gets ranking metrics.
+- `BiasBaseline`: global mean + user bias + movie bias, learned together with
+  regularization. It is SVD without any latent factors, so it shows how much of
+  SVD's accuracy comes from the factors and how much from the biases alone.
 """
 import numpy as np
+
+from src.svd import SVD
 
 
 class Baseline:
     """Shared logic: remember what each user has seen and rank unseen movies."""
 
     def fit(self, train):
+        """Learn the global mean, what each user has seen and the movie ranking from `train`."""
         self.global_mean = train["rating"].mean()
         self.seen = train.groupby("userId")["movieId"].apply(set).to_dict()
         self.ranking = self._rank_movies(train)
@@ -47,21 +53,26 @@ class Baseline:
 
 
 class GlobalMean(Baseline):
+    """Predicts the global mean rating for everything; it cannot rank movies."""
     name = "Global mean"
 
     def predict(self, df):
+        """The global mean for every row of `df`."""
         return np.full(len(df), self.global_mean)
 
     def recommend(self, user_id, k=10):
+        """No recommendations: every movie has the same score."""
         return []  # every movie has the same score, so there is no ranking
 
 
 class MovieMean(Baseline):
+    """Predicts each movie's (optionally damped) average rating and ranks movies by it."""
     def __init__(self, damping=0):
         self.damping = damping
         self.name = "Movie mean" if damping == 0 else f"Movie mean (damping={damping})"
 
     def fit(self, train):
+        """Compute the (damped) average rating of every movie, then the shared state."""
         stats = train.groupby("movieId")["rating"].agg(["sum", "count"])
         global_mean = train["rating"].mean()
         # (sum + damping * global_mean) / (count + damping)
@@ -71,18 +82,35 @@ class MovieMean(Baseline):
         return super().fit(train)
 
     def _rank_movies(self, train):
-        return self.movie_means.sort_values(ascending=False).index.tolist()
+        # stable sort after sorting by movieId: movies with the same average keep a fixed order
+        return self.movie_means.sort_index().sort_values(ascending=False, kind="stable").index.tolist()
 
     def predict(self, df):
+        """The movie's average for each row of `df`; the global mean for unknown movies."""
         # movies never seen in train fall back to the global mean
         return df["movieId"].map(self.movie_means).fillna(self.global_mean).to_numpy()
 
 
 class Popularity(Baseline):
+    """Recommends the most-rated movies; it does not predict ratings."""
     name = "Popularity"
 
     def _rank_movies(self, train):
-        return train["movieId"].value_counts().index.tolist()
+        counts = train["movieId"].value_counts().sort_index()
+        # stable sort: movies with the same number of ratings stay in movieId order
+        return counts.sort_values(ascending=False, kind="stable").index.tolist()
 
     def predict(self, df):
+        """NaN for every row: popularity ranks movies but does not predict ratings."""
         return np.full(len(df), np.nan)  # popularity ranks, it does not predict ratings
+
+
+class BiasBaseline(SVD):
+    """Predicts global mean + user bias + movie bias (an SVD with zero factors).
+
+    `reg=3` had the lowest validation RMSE (0.8796) among 0.5, 1, 2, 3 and 5.
+    """
+
+    def __init__(self, reg=3.0):
+        super().__init__(n_factors=0, reg=reg)
+        self.name = f"User + movie bias (reg={reg})"

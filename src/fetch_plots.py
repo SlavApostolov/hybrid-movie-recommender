@@ -84,6 +84,7 @@ def load_plots(path=PLOTS_PATH):
 
 
 def fetch_plots(limit=None):
+    """Fetch the plots of the movies not yet in the cache (at most `limit`) and save them."""
     auth = credentials(read_api_key())
     links = pd.read_csv(EXTRACTED_DIR / "links.csv").dropna(subset=["tmdbId"])
     if PLOTS_PATH.exists():
